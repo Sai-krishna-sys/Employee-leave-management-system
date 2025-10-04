@@ -1,0 +1,198 @@
+import java.util.*;
+
+class Employee {
+    int empId;
+    String name;
+    String department;
+    int leaveBalance;
+
+    Employee(int empId, String name, String department, int leaveBalance) {
+        this.empId = empId;
+        this.name = name;
+        this.department = department;
+        this.leaveBalance = leaveBalance;
+    }
+
+    void displayInfo() {
+        System.out.println("ID: " + empId + ", Name: " + name + ", Dept: " + department + ", Leave Balance: " + leaveBalance);
+    }
+}
+
+class LeaveRequest {
+    static int counter = 1;
+    int leaveId;
+    int empId;
+    String leaveType;
+    String startDate;
+    String endDate;
+    String reason;
+    String status;
+
+    LeaveRequest(int empId, String leaveType, String startDate, String endDate, String reason) {
+        this.leaveId = counter++;
+        this.empId = empId;
+        this.leaveType = leaveType;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.reason = reason;
+        this.status = "Pending";
+    }
+
+    void displayRequest() {
+        System.out.println("Leave ID: " + leaveId + ", Employee ID: " + empId + ", Type: " + leaveType +
+                           ", Start: " + startDate + ", End: " + endDate +
+                           ", Reason: " + reason + ", Status: " + status);
+    }
+}
+
+class LeaveManagementSystem {
+    ArrayList<Employee> employees = new ArrayList<>();
+    ArrayList<LeaveRequest> requests = new ArrayList<>();
+
+    // Add new employee
+    void addEmployee(Employee emp) {
+        employees.add(emp);
+        System.out.println("✅ Employee added successfully!");
+    }
+
+    // Display all employees
+    void viewEmployees() {
+        if (employees.isEmpty()) {
+            System.out.println("No employees found!");
+            return;
+        }
+        for (Employee e : employees)
+            e.displayInfo();
+    }
+
+    // Employee requests leave
+    void requestLeave(int empId, String type, String start, String end, String reason) {
+        Employee emp = findEmployee(empId);
+        if (emp == null) {
+            System.out.println("❌ Employee not found!");
+            return;
+        }
+
+        LeaveRequest lr = new LeaveRequest(empId, type, start, end, reason);
+        requests.add(lr);
+        System.out.println("✅ Leave request submitted successfully!");
+    }
+
+    // Approve or reject leave
+    void processLeave(int leaveId, boolean approve) {
+        for (LeaveRequest lr : requests) {
+            if (lr.leaveId == leaveId) {
+                if (approve) {
+                    lr.status = "Approved";
+                    Employee emp = findEmployee(lr.empId);
+                    if (emp != null) {
+                        int days = calculateDays(lr.startDate, lr.endDate);
+                        emp.leaveBalance -= days;
+                        System.out.println("✅ Leave approved. " + days + " days deducted.");
+                    }
+                } else {
+                    lr.status = "Rejected";
+                    System.out.println("❌ Leave rejected.");
+                }
+                return;
+            }
+        }
+        System.out.println("Leave ID not found!");
+    }
+
+    // Display all leave requests
+    void viewRequests() {
+        if (requests.isEmpty()) {
+            System.out.println("No leave requests yet!");
+            return;
+        }
+        for (LeaveRequest lr : requests)
+            lr.displayRequest();
+    }
+
+    // Helper methods
+    Employee findEmployee(int empId) {
+        for (Employee e : employees)
+            if (e.empId == empId)
+                return e;
+        return null;
+    }
+
+    // Rough calculation (not actual date difference)
+    int calculateDays(String start, String end) {
+        // For simplicity, assume each leave = 1 day difference
+        return 1;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        LeaveManagementSystem system = new LeaveManagementSystem();
+
+        while (true) {
+            System.out.println("\n===== LEAVE MANAGEMENT SYSTEM =====");
+            System.out.println("1. Add Employee");
+            System.out.println("2. View Employees");
+            System.out.println("3. Request Leave");
+            System.out.println("4. View Leave Requests");
+            System.out.println("5. Approve/Reject Leave");
+            System.out.println("6. Exit");
+            System.out.print("Enter choice: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter Employee ID: ");
+                    int id = sc.nextInt(); sc.nextLine();
+                    System.out.print("Enter Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Department: ");
+                    String dept = sc.nextLine();
+                    System.out.print("Enter Leave Balance: ");
+                    int balance = sc.nextInt();
+                    system.addEmployee(new Employee(id, name, dept, balance));
+                    break;
+
+                case 2:
+                    system.viewEmployees();
+                    break;
+
+                case 3:
+                    System.out.print("Enter Employee ID: ");
+                    int empId = sc.nextInt(); sc.nextLine();
+                    System.out.print("Enter Leave Type: ");
+                    String type = sc.nextLine();
+                    System.out.print("Enter Start Date (DD-MM-YYYY): ");
+                    String start = sc.nextLine();
+                    System.out.print("Enter End Date (DD-MM-YYYY): ");
+                    String end = sc.nextLine();
+                    System.out.print("Enter Reason: ");
+                    String reason = sc.nextLine();
+                    system.requestLeave(empId, type, start, end, reason);
+                    break;
+
+                case 4:
+                    system.viewRequests();
+                    break;
+
+                case 5:
+                    System.out.print("Enter Leave ID: ");
+                    int lid = sc.nextInt();
+                    System.out.print("Approve? (true/false): ");
+                    boolean approve = sc.nextBoolean();
+                    system.processLeave(lid, approve);
+                    break;
+
+                case 6:
+                    System.out.println("Exiting... Goodbye!");
+                    sc.close();
+                    return;
+
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+}
